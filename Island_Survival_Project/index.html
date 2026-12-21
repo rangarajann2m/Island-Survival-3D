@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pelagos | Island Survival</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#102934;color:#e9f7ef;font-family:Inter,Segoe UI,Arial,sans-serif}#world{position:absolute;inset:0;width:100%;height:100%;background:linear-gradient(#387caa 0%,#91c8d0 45%,#f7dfaf 68%,#9ccece 100%);touch-action:none}#hud{position:absolute;inset:0;pointer-events:none;display:none;padding:22px}.glass{background:rgba(12,29,31,.79);border:1px solid #a2dac52b;box-shadow:0 8px 30px #10202024;backdrop-filter:blur(12px);border-radius:15px}.brand{display:flex;align-items:center;gap:11px}.mark{width:39px;height:39px;border:1px solid #a1e3c4;border-radius:12px;display:grid;place-items:center;color:#a1e3c4;font-size:24px}.eyebrow{font-size:10px;font-weight:700;letter-spacing:2.1px;color:#99d9be;text-transform:uppercase}.name{font-size:20px;font-weight:750;letter-spacing:2px}.top{display:flex;justify-content:space-between;align-items:flex-start}.brandbox{padding:10px 15px}.clock{padding:11px 16px;text-align:right;font-size:13px;color:#c3e0d5}.clock strong{color:white;font-size:17px}.stats{position:absolute;left:22px;bottom:22px;width:225px;padding:16px}.stat{margin-top:10px}.stat:first-child{margin-top:0}.row{display:flex;justify-content:space-between;font-size:12px;letter-spacing:.4px;color:#d8e9e3}.track{height:6px;background:#ffffff24;border-radius:5px;margin-top:5px;overflow:hidden}.fill{height:100%;border-radius:5px;transition:width .2s}.health{background:#f47f78}.hunger{background:#e9ba6b}.energy{background:#83d4b3}.mapbox{position:absolute;right:22px;bottom:22px;padding:10px;text-align:center}.mapbox canvas{display:block;border-radius:10px}.mapbox .eyebrow{margin-top:7px;font-size:9px}.center{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:5px;height:5px;background:#fff;border-radius:50%;box-shadow:0 0 5px #000}.prompt{position:absolute;top:55%;left:50%;transform:translateX(-50%);font-size:14px;background:#122725bd;border-radius:9px;padding:8px 13px;white-space:nowrap;display:none}kbd{font:600 11px Segoe UI,Arial;background:#e6f7ed;color:#17332a;border-radius:4px;padding:3px 6px;margin-right:4px}.keys{position:absolute;bottom:24px;left:50%;transform:translateX(-50%);font-size:11px;text-align:center;padding:9px 13px;white-space:nowrap;color:#d6e9df}.notice{position:absolute;top:15%;left:50%;transform:translateX(-50%);padding:10px 16px;display:none;font-size:14px}.objective{position:absolute;top:85px;left:22px;padding:12px 15px;max-width:255px;font-size:13px;line-height:1.5}.overlay{position:absolute;inset:0;display:grid;place-items:center;background:#0b2026a6;backdrop-filter:blur(5px);padding:20px}.card{width:min(540px,100%);padding:32px;background:linear-gradient(135deg,#152e2cfa,#10232bf5);border:1px solid #a2dac543;border-radius:22px;box-shadow:0 25px 75px #0005}.hero{font-size:clamp(37px,7vw,72px);line-height:.94;letter-spacing:-3px;margin:15px 0 12px;font-weight:800}.hero span{color:#95dfb8}.desc{color:#b6ccc4;line-height:1.55;font-size:15px}.chips{display:flex;gap:7px;flex-wrap:wrap;margin:18px 0}.chip{border:1px solid #6f9b8d66;border-radius:20px;padding:5px 10px;font-size:11px;color:#c2e1d3}button{cursor:pointer;border:0;border-radius:10px;padding:12px 16px;font-weight:700;font-size:14px;background:#a1e3bc;color:#112c23}button:hover{filter:brightness(1.1)}button:disabled{opacity:.4;cursor:default}.secondary{background:#29433e;color:#d7e9e0;border:1px solid #557168}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:18px}.panel{display:none}.panel h2{margin:6px 0 12px}.inventory{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.inv{background:#ffffff0d;border:1px solid #ffffff17;border-radius:9px;padding:8px 10px;font-size:13px}.recipe{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid #ffffff20}.recipe small{display:block;color:#acc4ba;margin-top:4px}.helpgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:13px;color:#c9ddd3}.muted{font-size:11px;color:#9eb7ad;margin-top:12px}.panel .card{max-height:90vh;overflow:auto}#touch{display:none;position:absolute;left:14px;top:46%;gap:4px;pointer-events:auto;grid-template-columns:repeat(3,40px)}#touch button{padding:8px;background:#193b34bd;color:white;touch-action:none}#touchActions{display:none;position:absolute;right:14px;top:46%;gap:5px;pointer-events:auto} @media(pointer:coarse){#touch{display:grid}#touchActions{display:flex;flex-direction:column}.keys{display:none}.stats{width:160px}.mapbox canvas{width:85px;height:85px}.objective{max-width:180px;font-size:11px}}
+</style></head><body>
+<canvas id="world" aria-label="Island game world"></canvas>
+<div id="hud">
+<div class="top"><div class="glass brandbox brand"><div class="mark">◈</div><div><div class="eyebrow">Survival world</div><div class="name">PELAGOS</div></div></div><div class="glass clock"><button id="soundToggle" class="secondary" style="pointer-events:auto;padding:7px 10px;margin-bottom:6px" aria-label="Toggle sound">Sound on</button><br><strong id="day">Day 1</strong><br><span id="time">Morning</span></div></div>
+<div class="glass objective"><div class="eyebrow">Current objective</div><div id="objective">Collect wood, stone, fiber and berries.</div></div>
+<div class="glass stats"><div class="eyebrow">Survival status</div><div class="stat"><div class="row">Health <span id="hv"></span></div><div class="track"><div class="fill health" id="hbar"></div></div></div><div class="stat"><div class="row">Hunger <span id="fv"></span></div><div class="track"><div class="fill hunger" id="fbar"></div></div></div><div class="stat"><div class="row">Stamina <span id="sv"></span></div><div class="track"><div class="fill energy" id="sbar"></div></div></div></div>
+<div class="center"></div><div class="prompt" id="prompt"></div><div class="glass notice" id="notice" role="status"></div>
+<div class="glass keys"><kbd>W A S D</kbd> Move &nbsp; <kbd>Mouse</kbd> Look &nbsp; <kbd>E</kbd> Collect &nbsp; <kbd>C</kbd> Craft &nbsp; <kbd>F</kbd> Eat &nbsp; <kbd>M</kbd> Map</div>
+<div class="glass mapbox"><canvas id="mini" width="122" height="122"></canvas><div class="eyebrow">Island radar · N ↑</div></div>
+<div id="touch"><span></span><button data-key="KeyW">▲</button><span></span><button data-key="KeyA">◀</button><button data-key="KeyS">▼</button><button data-key="KeyD">▶</button></div><div id="touchActions"><button id="te">Collect</button><button id="tc">Craft</button><button id="tf">Eat</button></div>
+</div>
+<div class="overlay" id="menu"><div class="card"><div class="eyebrow">Field survival / 01</div><div class="hero">ISLAND<br><span>SURVIVAL</span></div><div class="desc">Explore a remote island, gather supplies, craft a camp and build a raft to escape. A procedural 3D browser survival game.</div><div class="chips"><span class="chip">3D exploration</span><span class="chip">Crafting</span><span class="chip">Day cycle</span><span class="chip">Local save</span></div><div class="actions"><button id="start">Start expedition</button><button class="secondary" id="resume" style="display:none">Continue save</button><button class="secondary" id="help">Controls</button></div><div class="muted">Desktop recommended · No installation or internet required</div></div></div>
+<div class="overlay panel" id="panel"><div class="card"><div class="eyebrow" id="panelTag">Field inventory</div><h2 id="panelTitle">Crafting</h2><div id="panelBody"></div><div class="actions"><button class="secondary" id="close">Back to island</button></div></div></div>
+<script>
+'use strict';
+// All audio is synthesized locally. Start only after a user gesture.
+const audioFX=(()=>{
+ let ctx=null,master=null,amb=null,noiseBuf=null,enabled=true,lastStep=0;
+ try{enabled=localStorage.getItem('pelagos-audio')!=='off'}catch(e){}
+ function init(){
+  if(!enabled)return;
+  try{
+   if(!ctx){
+    const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+    ctx=new AC();master=ctx.createGain();master.gain.value=.42;master.connect(ctx.destination);
+    noiseBuf=ctx.createBuffer(1,ctx.sampleRate*2,ctx.sampleRate);
+    let a=noiseBuf.getChannelData(0),prev=0;
+    for(let i=0;i<a.length;i++){prev=(prev+.025*(Math.random()*2-1))/1.025;a[i]=prev*3.5}
+    let src=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),gain=ctx.createGain();
+    src.buffer=noiseBuf;src.loop=true;filter.type='lowpass';filter.frequency.value=720;
+    gain.gain.value=.13;src.connect(filter);filter.connect(gain);gain.connect(master);src.start();
+    let lfo=ctx.createOscillator(),lg=ctx.createGain();lfo.frequency.value=.13;lg.gain.value=.065;lfo.connect(lg);lg.connect(gain.gain);lfo.start();amb=gain;
+   }
+   if(ctx.state==='suspended')ctx.resume().catch(()=>{});
+  }catch(e){}
+ }
+ function tone(freq,end,dur,vol=.16,delay=0,type='sine'){
+  if(!enabled||!ctx||ctx.state!=='running')return;
+  let t=ctx.currentTime+delay,o=ctx.createOscillator(),g=ctx.createGain();
+  o.type=type;o.frequency.setValueAtTime(freq,t);o.frequency.exponentialRampToValueAtTime(Math.max(20,end),t+dur);
+  g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(vol,t+.012);g.gain.exponentialRampToValueAtTime(.001,t+dur);
+  o.connect(g);g.connect(master);o.start(t);o.stop(t+dur+.02);o.onended=()=>{o.disconnect();g.disconnect()};
+ }
+ function rustle(dur,freq,vol){
+  if(!enabled||!ctx||ctx.state!=='running')return;
+  let t=ctx.currentTime,n=ctx.createBufferSource(),f=ctx.createBiquadFilter(),g=ctx.createGain();
+  n.buffer=noiseBuf;f.type='lowpass';f.frequency.value=freq;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);
+  n.connect(f);f.connect(g);g.connect(master);n.start(t,Math.random()*.8,dur);n.onended=()=>{n.disconnect();f.disconnect();g.disconnect()};
+ }
+ function play(kind){
+  if(kind==='step'){let now=performance.now();if(now-lastStep<300)return;lastStep=now;rustle(.13,420,.23)}
+  if(kind==='wood'){rustle(.20,900,.32);tone(170,85,.16)}
+  if(kind==='stone'){tone(650,220,.12,.13,'triangle');rustle(.1,1700,.22)}
+  if(kind==='fiber'){rustle(.24,2000,.23);tone(390,520,.12,.09)}
+  if(kind==='berry'){tone(510,690,.12);tone(690,850,.12,.10,.09)}
+  if(kind==='craft'){[330,440,660].forEach((f,i)=>tone(f,f*1.02,.24,.13,i*.10,'triangle'))}
+  if(kind==='eat'){tone(220,320,.10,.12);tone(260,390,.12,.12,.12)}
+  if(kind==='ui')tone(500,580,.08,.07);
+  if(kind==='win'){[392,494,587,784].forEach((f,i)=>tone(f,f,.38,.15,i*.14,'triangle'))}
+ }
+ function toggle(){enabled=!enabled;try{localStorage.setItem('pelagos-audio',enabled?'on':'off')}catch(e){}
+  if(enabled)init();if(master&&ctx)master.gain.setTargetAtTime(enabled?.42:0,ctx.currentTime,.05);return enabled}
+ return {init,play,toggle,isOn:()=>enabled};
+})();
+function soundLabel(){let b=document.getElementById('soundToggle');if(b){b.textContent=audioFX.isOn()?'Sound on':'Sound off';b.setAttribute('aria-pressed',String(audioFX.isOn()))}}
+
+const $=id=>document.getElementById(id), canvas=$('world'), gl=canvas.getContext('webgl',{antialias:true,alpha:true});
+if(!gl){$('menu').querySelector('.desc').textContent='WebGL is unavailable. Enable hardware acceleration in your browser and reload.';$('start').disabled=true;throw Error('WebGL unavailable')}
+const vert=`
+attribute vec3 aPos; attribute vec3 aColor; attribute vec3 aNormal;
+uniform mat4 uView,uProj; varying vec3 vColor,vPos,vNormal; varying float vDist;
+void main(){vec4 p=uView*vec4(aPos,1.);gl_Position=uProj*p;vPos=aPos;vColor=aColor;vNormal=aNormal;vDist=length(p.xyz);}`;
+const frag=`
+precision mediump float;
+varying vec3 vColor,vPos,vNormal; varying float vDist;
+uniform float uTime,uLight,uWater; uniform vec3 uFog;
+void main(){
+vec3 n=normalize(vNormal); float light=.53+.47*max(dot(n,normalize(vec3(-.45,.86,.32))),0.);
+vec3 c=vColor*light;
+if(uWater>.5){float w=sin(vPos.x*1.6+uTime*1.3+sin(vPos.z*.8))+cos(vPos.z*1.4-uTime+vPos.x*.3); c=vColor*(.83+.065*w); c+=vec3(.13,.20,.19)*smoothstep(1.5,1.95,w);}
+c*=uLight;float fog=1.-exp(-vDist*vDist*.00019);gl_FragColor=vec4(mix(c,uFog,clamp(fog,0.,.97)),1.);
+}`;
+function shader(type,src){let s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));return s}
+const prog=gl.createProgram();gl.attachShader(prog,shader(gl.VERTEX_SHADER,vert));gl.attachShader(prog,shader(gl.FRAGMENT_SHADER,frag));gl.linkProgram(prog);if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(prog));gl.useProgram(prog);
+let attrs=['aPos','aColor','aNormal'].map(n=>gl.getAttribLocation(prog,n)), U={};for(let n of ['uView','uProj','uTime','uLight','uWater','uFog'])U[n]=gl.getUniformLocation(prog,n);
+const sub=(a,b)=>a.map((v,i)=>v-b[i]), cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]], norm=a=>{let l=Math.hypot(...a)||1;return a.map(v=>v/l)}, mul=(a,k)=>a.map(v=>v*k);
+function tri(out,a,b,c,col){let n=norm(cross(sub(b,a),sub(c,a)));for(let p of [a,b,c])out.push(...p,...col,...n)}
+function mesh(data){let b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(data),gl.STATIC_DRAW);return {b,count:data.length/9}}
+function draw(m,water=0){gl.uniform1f(U.uWater,water);gl.bindBuffer(gl.ARRAY_BUFFER,m.b);attrs.forEach((a,i)=>{gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,3,gl.FLOAT,false,36,i*12)});gl.drawArrays(gl.TRIANGLES,0,m.count)}
+function hash(x,z){let n=Math.sin(x*127.1+z*311.7+17.3)*43758.5453;return n-Math.floor(n)}
+function noise(x,z){let a=Math.floor(x),b=Math.floor(z),u=x-a,v=z-b;u=u*u*(3-2*u);v=v*v*(3-2*v);return (hash(a,b)*(1-u)+hash(a+1,b)*u)*(1-v)+(hash(a,b+1)*(1-u)+hash(a+1,b+1)*u)*v}
+function height(x,z){let r=Math.hypot(x/1.12,z),edge=43+5*Math.sin(Math.atan2(z,x)*5)+3*Math.cos(Math.atan2(z,x)*3);let d=edge-r;return Math.max(-3,Math.min(10,d*.34)+(noise(x*.09,z*.09)-.5)*Math.min(4,Math.max(0,d*.22)) + Math.max(0,1-r/28)*noise(x*.12,z*.12)*4)}
+function terrainColor(h,x,z){let c=h<.25?[.72,.67,.45]:h<1.25?[.84,.76,.51]:h<6.5?[.29,.53,.27]:[.40,.49,.31];return mul(c,.92+hash(x,z)*.14)}
+let land=[];for(let x=-65;x<66;x+=1.5)for(let z=-60;z<61;z+=1.5){let p=(a,b)=>[a,height(a,b),b],a=p(x,z),b=p(x,z+1.5),c=p(x+1.5,z+1.5),d=p(x+1.5,z);let col=terrainColor((a[1]+b[1]+c[1]+d[1])/4,x,z);tri(land,a,b,c,col);tri(land,a,c,d,mul(col,.97))}
+let landMesh=mesh(land);let water=[];tri(water,[-220,0,-220],[-220,0,220],[220,0,220],[.18,.60,.65]);tri(water,[-220,0,-220],[220,0,220],[220,0,-220],[.18,.60,.65]);let seaMesh=mesh(water);
+function cone(out,x,y,z,r,top,h,col,s=7){for(let i=0;i<s;i++){let a=i*2*Math.PI/s,b=(i+1)*2*Math.PI/s;let p=[x+Math.cos(a)*r,y,z+Math.sin(a)*r],q=[x+Math.cos(b)*r,y,z+Math.sin(b)*r],t=[x+Math.cos(b)*top,y+h,z+Math.sin(b)*top],u=[x+Math.cos(a)*top,y+h,z+Math.sin(a)*top];tri(out,p,t,q,col);tri(out,p,u,t,col);tri(out,[x,y+h,z],t,u,col)}}
+function blob(out,x,y,z,r,h,col,seed){let s=7;for(let i=0;i<s;i++){let a=i*2*Math.PI/s,b=(i+1)*2*Math.PI/s;let p=[x+Math.cos(a)*r,y+h*.32,z+Math.sin(a)*r],q=[x+Math.cos(b)*r,y+h*.32,z+Math.sin(b)*r];let c=mul(col,.88+.19*hash(i,seed));tri(out,p,[x,y+h,z],q,c);tri(out,q,[x,y,z],p,c)}}
+let nodes=[],seed=0;function addNode(x,z,type){nodes.push({x,z,type,y:height(x,z),id:seed++})}
+for(let i=0;i<185;i++){let x=(hash(i,1)-.5)*94,z=(hash(i,2)-.5)*84,h=height(x,z);if(h<.55||Math.hypot(x,z-12)<3.5)continue;let r=hash(i,3);addNode(x,z,r<.35&&h>1.2?'wood':r<.56?'stone':r<.78?'fiber':'berry')}
+let removed=new Set(),structures=[],worldMesh;
+function rebuild(){let g=[];for(let o of nodes){if(removed.has(o.id))continue;let {x,y,z,type,id}=o;cone(g,x,y+.015,z,type==='wood'?1.15:.57,type==='wood'?1.15:.57,.012,[.18,.29,.17],10);
+if(type==='wood'){cone(g,x,y,z,.19,.12,2.3,[.43,.28,.15]);cone(g,x,y+1.45,z,1.35,.10,1.85,[.16,.40,.23]);cone(g,x,y+2.3,z,1.05,.04,1.7,[.20,.48,.27]);}
+if(type==='stone'){blob(g,x,y,z,.82,1.05,[.48,.53,.51],id);blob(g,x+.49,y,z+.28,.38,.5,[.57,.58,.54],id+2)}
+if(type==='fiber'){for(let j=0;j<6;j++){let a=j*1.047;cone(g,x+Math.cos(a)*.23,y,z+Math.sin(a)*.23,.12,0,.52+hash(j,id)*.3,[.39,.65,.30],4)}}
+if(type==='berry'){blob(g,x,y,z,.64,.91,[.23,.48,.23],id);for(let j=0;j<4;j++){let a=j*1.57;blob(g,x+Math.cos(a)*.39,y+.36,z+Math.sin(a)*.39,.13,.23,[.82,.29,.34],id+j)}}}
+for(let s of structures){let y=height(s.x,s.z);for(let j=0;j<7;j++){let a=j*.897;blob(g,s.x+Math.cos(a)*.61,y,s.z+Math.sin(a)*.61,.22,.32,[.48,.48,.43],j)}cone(g,s.x,y+.08,s.z,.37,.05,1.1,[1,.47,.13],6);cone(g,s.x,y+.12,s.z,.24,0,.8,[1,.78,.24],5)}
+if(worldMesh)gl.deleteBuffer(worldMesh.b);worldMesh=mesh(g)}
+rebuild();
+function perspective(f,aspect,n,fAR){let t=1/Math.tan(f/2);return new Float32Array([t/aspect,0,0,0,0,t,0,0,0,0,(fAR+n)/(n-fAR),-1,0,0,2*fAR*n/(n-fAR),0])}
+const dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0);
+function look(eye,dir){let z=norm(mul(dir,-1)),x=norm(cross([0,1,0],z)),y=cross(z,x);return new Float32Array([x[0],y[0],z[0],0,x[1],y[1],z[1],0,x[2],y[2],z[2],0,-dot(x,eye),-dot(y,eye),-dot(z,eye),1])}
+let state,playing=false,panel='',keys={},target=null,last=0,elapsed=0,noticeUntil=0,saveClock=0,drag=false,px=0,py=0,bob=0,won=false;
+const fresh=()=>({x:0,z:12,yaw:0,pitch:0,health:100,hunger:100,stamina:100,minutes:480,inv:{wood:0,stone:0,fiber:0,berry:0},camp:false,raft:false,escaped:false,removed:[],structures:[]});
+state=fresh();
+const dir=()=>[Math.sin(state.yaw)*Math.cos(state.pitch),Math.sin(state.pitch),-Math.cos(state.yaw)*Math.cos(state.pitch)];
+function notify(t){$('notice').textContent=t;$('notice').style.display='block';noticeUntil=performance.now()+2600}
+function save(){try{state.removed=[...removed];state.structures=structures;localStorage.setItem('pelagos-save-v1',JSON.stringify(state))}catch(e){}}
+function saved(){try{return JSON.parse(localStorage.getItem('pelagos-save-v1')||'null')}catch(e){return null}}
+if(saved())$('resume').style.display='inline-block';
+soundLabel();$('soundToggle').onclick=()=>{audioFX.toggle();soundLabel();audioFX.play('ui')};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
+function start(resume){audioFX.init();state=resume&&saved()?saved():fresh();removed=new Set(state.removed||[]);structures=state.structures||[];rebuild();playing=true;panel='';$('menu').style.display='none';$('panel').style.display='none';$('hud').style.display='block';notify(resume?'Save restored':'Explore nearby resources · E to collect');save()}
+$('start').onclick=()=>start(false);$('resume').onclick=()=>start(true);$('help').onclick=()=>showPanel('help');$('close').onclick=closePanel;
+function showPanel(type){audioFX.play('ui');panel=type;$('panel').style.display='grid';if(document.pointerLockElement)document.exitPointerLock();keys={};renderPanel()}
+function closePanel(){audioFX.play('ui');panel='';$('panel').style.display='none'}
+const recipes=[{id:'camp',name:'Campfire',cost:{wood:4,stone:3},desc:'Build a campfire at your location.'},{id:'raft',name:'Escape raft',cost:{wood:12,fiber:6,stone:4},desc:'Build a raft, then reach the shoreline.'}];
+function enough(cost){return Object.entries(cost).every(([k,v])=>state.inv[k]>=v)}
+function renderPanel(){let b=$('panelBody');if(panel==='craft'){ $('panelTag').textContent='Field inventory';$('panelTitle').textContent='Crafting';b.innerHTML='<div class="inventory">'+Object.entries(state.inv).map(([k,v])=>'<div class="inv">'+k+' · '+v+'</div>').join('')+'</div>';
+for(let r of recipes){let div=document.createElement('div');div.className='recipe';div.innerHTML='<div><b>'+r.name+'</b><small>'+r.desc+'</small><small>'+Object.entries(r.cost).map(([k,v])=>v+' '+k).join(' · ')+'</small></div>';let btn=document.createElement('button');btn.textContent=state[r.id]?'Built':'Craft';btn.disabled=!!state[r.id]||!enough(r.cost);btn.onclick=()=>craft(r);div.append(btn);b.append(div)}
+}else if(panel==='map'){ $('panelTag').textContent='Navigation';$('panelTitle').textContent='Island map';b.innerHTML='<canvas id="bigmap" width="360" height="360" style="width:100%;border-radius:12px"></canvas><div class="muted">White dot = you · Gold = resources · Orange = camp</div>';map($('bigmap'))}
+else{ $('panelTag').textContent='Field manual';$('panelTitle').textContent='Controls';b.innerHTML='<div class="helpgrid"><div><kbd>W A S D</kbd> Move</div><div><kbd>Mouse</kbd> Look</div><div><kbd>Shift</kbd> Sprint</div><div><kbd>E</kbd> Collect nearby</div><div><kbd>C</kbd> Craft</div><div><kbd>F</kbd> Eat berries</div><div><kbd>M</kbd> Map</div><div><kbd>Esc</kbd> Release mouse</div></div><p class="desc">Click the world to capture the mouse, or hold and drag to look. Walk toward trees, rocks, grass and berry bushes and press E. Craft a campfire and raft, then walk to the beach to escape. Progress saves automatically in this browser.</p>';}}
+function craft(r){if(state[r.id]||!enough(r.cost))return;for(let [k,v] of Object.entries(r.cost))state.inv[k]-=v;state[r.id]=true;if(r.id==='camp'){structures.push({x:state.x+Math.sin(state.yaw)*1.8,z:state.z-Math.cos(state.yaw)*1.8});rebuild()}audioFX.play('craft');notify(r.name+' crafted');save();renderPanel()}
+function eat(){if(!playing||panel)return;if(state.inv.berry<1){notify('No berries in inventory');return}if(state.hunger>=100){notify('Hunger is already full');return}state.inv.berry--;state.hunger=Math.min(100,state.hunger+22);audioFX.play('eat');notify('Ate berries · Hunger restored');save()}
+function findTarget(){let best=null,score=Infinity;for(let o of nodes){if(removed.has(o.id))continue;let dx=o.x-state.x,dz=o.z-state.z,d=Math.hypot(dx,dz);if(d>2.5)continue;let facing=(dx*Math.sin(state.yaw)-dz*Math.cos(state.yaw))/(d||1);if(facing<.15&&d>1)continue;if(d<score){best=o;score=d}}return best}
+function collect(){if(!playing||panel)return;let o=findTarget();if(!o){notify('Move closer to a resource');return}removed.add(o.id);let qty=o.type==='wood'?3:o.type==='fiber'?3:o.type==='stone'?2:2;state.inv[o.type]+=qty;rebuild();audioFX.play(o.type);notify('+'+qty+' '+o.type);save()}
+document.addEventListener('keydown',e=>{if(['KeyW','KeyA','KeyS','KeyD','Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code)&&playing&&!panel)e.preventDefault();keys[e.code]=true;if(e.repeat)return;if(e.code==='Escape'&&panel){closePanel();return}if(!playing)return;if(panel){if((e.code==='KeyC'&&panel==='craft')||(e.code==='KeyM'&&panel==='map'))closePanel();return}if(e.code==='KeyE')collect();if(e.code==='KeyC')showPanel('craft');if(e.code==='KeyM')showPanel('map');if(e.code==='KeyF')eat();if(e.code==='KeyH')showPanel('help')});
+document.addEventListener('keyup',e=>keys[e.code]=false);window.addEventListener('blur',()=>{keys={};drag=false;save()});
+canvas.addEventListener('pointerdown',e=>{if(!playing||panel)return;drag=true;px=e.clientX;py=e.clientY;if(e.pointerType==='mouse'&&canvas.requestPointerLock){try{let p=canvas.requestPointerLock();if(p&&p.catch)p.catch(()=>{})}catch(err){}}});
+document.addEventListener('pointerup',()=>drag=false);
+document.addEventListener('pointermove',e=>{if(!playing||panel)return;let dx=0,dy=0;if(document.pointerLockElement===canvas){dx=e.movementX;dy=e.movementY}else if(drag){dx=e.clientX-px;dy=e.clientY-py;px=e.clientX;py=e.clientY}state.yaw+=dx*.003;state.pitch=Math.max(-1.2,Math.min(1.2,state.pitch-dy*.003))});
+for(let b of document.querySelectorAll('[data-key]')){b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);keys[b.dataset.key]=true});for(let ev of ['pointerup','pointercancel'])b.addEventListener(ev,()=>keys[b.dataset.key]=false)}
+$('te').onclick=collect;$('tc').onclick=()=>showPanel('craft');$('tf').onclick=eat;
+function map(c){let ctx=c.getContext('2d'),w=c.width,h=c.height,scale=w/110;ctx.fillStyle='#225766';ctx.fillRect(0,0,w,h);
+for(let x=-55;x<55;x+=1.5)for(let z=-55;z<55;z+=1.5){let y=height(x,z);if(y<0)continue;ctx.fillStyle=y<1.3?'#c9b77d':y<6?'#578344':'#6f8053';ctx.fillRect((x+55)*scale,(z+55)*scale,1.6*scale,1.6*scale)}
+if(w>150){ctx.fillStyle='#e6c16c';for(let o of nodes){if(!removed.has(o.id)){ctx.beginPath();ctx.arc((o.x+55)*scale,(o.z+55)*scale,1.5,0,Math.PI*2);ctx.fill()}}}
+ctx.fillStyle='#ffb661';for(let s of structures){ctx.beginPath();ctx.arc((s.x+55)*scale,(s.z+55)*scale,3,0,Math.PI*2);ctx.fill()}
+let x=(state.x+55)*scale,y=(state.z+55)*scale;ctx.save();ctx.translate(x,y);ctx.rotate(state.yaw);ctx.fillStyle='#fff';ctx.beginPath();ctx.moveTo(0,-6);ctx.lineTo(4,4);ctx.lineTo(-4,4);ctx.closePath();ctx.fill();ctx.restore()}
+function update(dt){if(!playing||panel)return;elapsed+=dt;state.minutes+=dt*1.5;state.hunger=Math.max(0,state.hunger-dt*.045);if(state.hunger===0)state.health=Math.max(0,state.health-dt*.8);
+let forward=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0),side=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0),len=Math.hypot(forward,side)||1;
+let sprint=keys.ShiftLeft&&state.stamina>1&&(forward||side),speed=sprint?5.8:3.3;
+state.stamina=Math.max(0,Math.min(100,state.stamina+(sprint?-dt*13:dt*8)));
+if(forward||side){let dx=(Math.sin(state.yaw)*forward+Math.cos(state.yaw)*side)/len*speed*dt,dz=(-Math.cos(state.yaw)*forward+Math.sin(state.yaw)*side)/len*speed*dt;
+let can=(x,z)=>Math.hypot(x,z)<62&&!nodes.some(o=>o.type==='wood'&&!removed.has(o.id)&&Math.hypot(x-o.x,z-o.z)<.53);
+if(can(state.x+dx,state.z))state.x+=dx;if(can(state.x,state.z+dz))state.z+=dz;bob+=dt*(sprint?12:8);audioFX.play('step')}
+if(state.raft&&!state.escaped&&height(state.x,state.z)<.9){state.escaped=true;save();audioFX.play('win');showPanel('win');$('panelTag').textContent='Expedition complete';$('panelTitle').textContent='You reached the shore!';$('panelBody').innerHTML='<p class="desc">Your raft is ready. You completed the island survival expedition.</p>';notify('Escape objective complete')}
+if(state.health<=0){playing=false;save();$('menu').style.display='grid';$('hud').style.display='none';$('start').textContent='Start new expedition';$('resume').style.display='none';$('menu').querySelector('.desc').textContent='Expedition ended. Start again and keep your hunger replenished.';if(document.pointerLockElement)document.exitPointerLock()}
+saveClock+=dt;if(saveClock>5){save();saveClock=0}}
+function hud(){if(!playing)return;for(let [v,txt,bar] of [[state.health,'hv','hbar'],[state.hunger,'fv','fbar'],[state.stamina,'sv','sbar']]){$(txt).textContent=Math.round(v)+'%';$(bar).style.width=v+'%'}
+let d=Math.floor(state.minutes/1440)+1,mins=Math.floor(state.minutes%1440),hh=Math.floor(mins/60),mm=mins%60;$('day').textContent='Day '+d;$('time').textContent=String(hh).padStart(2,'0')+':'+String(mm).padStart(2,'0')+' · '+(hh<6||hh>=19?'Night':hh<12?'Morning':'Daylight');
+$('objective').textContent=state.escaped?'Expedition complete.':state.raft?'Reach the shoreline to escape.':state.camp?'Collect supplies for the escape raft.':'Collect resources and craft a campfire or raft.';
+target=findTarget();$('prompt').style.display=target&&!panel?'block':'none';if(target)$('prompt').innerHTML='<kbd>E</kbd> Collect '+target.type;
+if(performance.now()>noticeUntil)$('notice').style.display='none';}
+let mapTick=0;
+function frame(t){let dt=Math.min(.05,(t-last)/1000||0);last=t;update(dt);let w=Math.round(canvas.clientWidth*Math.min(devicePixelRatio||1,1.6)),h=Math.round(canvas.clientHeight*Math.min(devicePixelRatio||1,1.6));if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}gl.viewport(0,0,w,h);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);
+let eye,lookdir;if(playing){eye=[state.x,Math.max(.15,height(state.x,state.z))+1.65+Math.sin(bob)*.035,state.z];lookdir=dir()}else{let a=t*.00009;eye=[Math.sin(a)*35,15,Math.cos(a)*35];lookdir=norm(sub([0,2,0],eye))}
+let hour=state.minutes%1440/60,light=playing?Math.max(.35,Math.min(1,Math.sin((hour-5)/14*Math.PI)*.65+.45)):1;
+gl.uniformMatrix4fv(U.uView,false,look(eye,lookdir));gl.uniformMatrix4fv(U.uProj,false,perspective(Math.PI/3,w/h,.07,330));gl.uniform1f(U.uTime,t*.001);gl.uniform1f(U.uLight,light);gl.uniform3f(U.uFog,.62*light,.79*light,.78*light);draw(landMesh);draw(worldMesh);draw(seaMesh,1);
+hud();mapTick+=dt;if(mapTick>.35){map($('mini'));mapTick=0}requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+</script></body></html>
